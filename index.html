@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SosoClaw · 智能体推荐</title>
+<meta name="description" content="从真实使用案例认识值得一试的 AI 智能体。">
+<style>
+/* ===== Reset & Base ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --red: #FF2442;
+  --red-light: #FFF0F2;
+  --dark: #1A1A1A;
+  --gray-900: #2D2D2D;
+  --gray-700: #555;
+  --gray-500: #888;
+  --gray-300: #CCC;
+  --gray-100: #F5F5F5;
+  --white: #FFFFFF;
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--gray-900);
+  background: var(--white);
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+/* ===== Fade-in Animation ===== */
+.fade-section {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.fade-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Fallback: if JS observer fails, show everything after 3s */
+.no-anim .fade-section {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* ===== Hero Section ===== */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+/* Subtle depth layers */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(30,30,35,0.8) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 20% 80%, rgba(25,25,30,0.4) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Noise texture overlay */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  padding: 0 clamp(1.5rem, 5vw, 4rem);
+  max-width: 800px;
+  width: 100%;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 2.5rem;
+}
+
+.hero-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.7; }
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 2rem;
+}
+
+.hero-title .accent {
+  color: #FF2442;
+  font-weight: 800;
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2.8vw, 1.2rem);
+  color: rgba(255,255,255,0.55);
+  line-height: 1.9;
+  margin-bottom: 3rem;
+  max-width: 520px;
+}
+
+.hero-subtitle strong {
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+}
+
+/* Decorative elements - subtle AI/automation hints */
+.hero-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.08;
+}
+
+.hero-deco-cursor {
+  top: 28%;
+  right: 12%;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid rgba(255,255,255,0.6);
+  border-radius: 2px;
+  animation: blink-cursor 1.2s ease-in-out infinite;
+}
+
+.hero-deco-dots {
+  bottom: 25%;
+  left: 8%;
+  display: grid;
+  grid-template-columns: repeat(3, 4px);
+  gap: 8px;
+}
+
+.hero-deco-dots span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+}
+
+.hero-deco-line {
+  top: 65%;
+  right: 15%;
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: fade-line 3s ease-in-out infinite;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 0.15; }
+}
+
+@keyframes fade-line {
+  0%, 100% { opacity: 0.05; transform: scaleX(0.8); }
+  50% { opacity: 0.12; transform: scaleX(1); }
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  color: rgba(255,255,255,0.25);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: float-scroll 2.5s ease-in-out infinite;
+}
+
+.hero-scroll svg {
+  width: 16px;
+  height: 16px;
+  stroke: rgba(255,255,255,0.25);
+}
+
+@keyframes float-scroll {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
+  50% { transform: translateX(-50%) translateY(6px); opacity: 0.7; }
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .hero-content {
+    text-align: center;
+    padding: 0 1.5rem;
+  }
+  .hero-title {
+    font-size: clamp(2.2rem, 10vw, 3.2rem);
+  }
+  .hero-subtitle {
+    font-size: 0.95rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-deco-cursor,
+  .hero-deco-dots,
+  .hero-deco-line {
+    display: none;
+  }
+}
+
+/* ===== Brand Bar ===== */
+.brand-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  transform: translateY(-100%);
+  transition: transform 0.3s ease;
+}
+
+.brand-bar.show {
+  transform: translateY(0);
+}
+
+.brand-logo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brand-logo .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.brand-cta {
+  font-size: 0.8rem;
+  color: var(--red);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.35em 1em;
+  border: 1.5px solid var(--red);
+  border-radius: 100px;
+  transition: all 0.2s;
+}
+
+.brand-cta:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+/* ===== Content Container ===== */
+.content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* ===== Intro Section ===== */
+.section-intro {
+  padding: 5rem 0 3rem;
+}
+
+.section-intro p {
+  font-size: 1.05rem;
+  color: var(--gray-700);
+  line-height: 2;
+  margin-bottom: 1.5rem;
+}
+
+.section-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.highlight {
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.red-text {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ===== Chapter ===== */
+.chapter {
+  padding: 4rem 0 3rem;
+}
+
+.chapter-number {
+  font-size: clamp(3.5rem, 12vw, 5rem);
+  font-weight: 900;
+  color: var(--gray-100);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.chapter-title {
+  font-size: clamp(1.3rem, 4vw, 1.6rem);
+  font-weight: 700;
+  color: var(--dark);
+  line-height: 1.4;
+  margin-bottom: 2rem;
+  position: relative;
+  padding-left: 1rem;
+}
+
+.chapter-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  bottom: 0.2em;
+  width: 3px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+.chapter p {
+  font-size: 1rem;
+  color: var(--gray-700);
+  line-height: 2;
+  margin-bottom: 1.5rem;
+}
+
+.chapter p:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== Phone Frame ===== */
+.phone-frame {
+  margin: 2rem auto;
+  max-width: 340px;
+  background: var(--gray-100);
+  border-radius: 24px;
+  padding: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.phone-frame img {
+  border-radius: 14px;
+  width: 100%;
+  display: block;
+}
+
+/* ===== Full Image ===== */
+.full-image {
+  margin: 2rem 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
+.full-image img {
+  width: 100%;
+  display: block;
+}
+
+/* ===== Swipe Gallery ===== */
+.swipe-gallery {
+  margin: 2rem -1.5rem;
+  padding: 0 1.5rem;
+}
+
+.swipe-gallery-label {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swipe-gallery-label svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--gray-500);
+}
+
+.swipe-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
+.swipe-card {
+  flex: 0 0 75%;
+  scroll-snap-align: center;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  background: var(--gray-100);
+}
+
+.swipe-card img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== Divider ===== */
+.divider {
+  width: 40px;
+  height: 2px;
+  background: var(--gray-300);
+  margin: 3rem auto;
+  border-radius: 1px;
+}
+
+/* ===== Quote Block ===== */
+.quote-block {
+  margin: 2.5rem 0;
+  padding: 1.5rem 1.5rem;
+  background: var(--red-light);
+  border-radius: 12px;
+  border-left: 3px solid var(--red);
+}
+
+.quote-block p {
+  font-size: 1rem;
+  color: var(--dark);
+  font-weight: 500;
+  line-height: 1.9;
+  margin-bottom: 0;
+}
+
+/* ===== Ending Section ===== */
+.section-ending {
+  padding: 4rem 0 3rem;
+}
+
+.ending-text {
+  font-size: 1.05rem;
+  color: var(--gray-700);
+  line-height: 2;
+  margin-bottom: 1.5rem;
+}
+
+.ending-highlight {
+  font-size: clamp(1.15rem, 3.5vw, 1.35rem);
+  font-weight: 700;
+  color: var(--dark);
+  line-height: 1.8;
+  margin: 2.5rem 0;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--red-light) 0%, #FFF8F0 100%);
+  border-radius: 12px;
+  text-align: center;
+}
+
+/* ===== CTA Section ===== */
+.cta-section {
+  padding: 3rem 0 5rem;
+  text-align: center;
+}
+
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2.5rem;
+  background: var(--red);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 100px;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(255,36,66,0.3);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(255,36,66,0.4);
+}
+
+.cta-button svg {
+  width: 18px;
+  height: 18px;
+  stroke: #fff;
+}
+
+.cta-hint {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--gray-500);
+}
+
+/* ===== Footer ===== */
+.footer {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  border-top: 1px solid var(--gray-100);
+}
+
+.footer-brand {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 0.25rem;
+}
+
+.footer-sub {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+}
+
+/* ===== Image Lightbox ===== */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  cursor: zoom-out;
+}
+
+.lightbox-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-overlay img {
+  max-width: 94%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+  transform: scale(0.92);
+  transition: transform 0.3s ease;
+}
+
+.lightbox-overlay.active img {
+  transform: scale(1);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.2rem;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.lightbox-close:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.lightbox-close svg {
+  width: 18px;
+  height: 18px;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+/* Zoomable images cursor */
+.zoomable {
+  cursor: zoom-in;
+}
+
+/* CTA Copy Block */
+.cta-copy {
+  background: var(--gray-100);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.cta-copy-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 1rem;
+}
+
+.cta-copy-text {
+  font-size: 1rem;
+  color: var(--gray-700);
+  line-height: 2;
+}
+
+/* ===== Desktop Adjustments ===== */
+@media (min-width: 768px) {
+  .content {
+    padding: 0 2rem;
+  }
+  .swipe-gallery {
+    margin: 2rem 0;
+    padding: 0;
+  }
+  .swipe-card {
+    flex: 0 0 280px;
+  }
+  .phone-frame {
+    max-width: 380px;
+  }
+}
+
+/* ===== Agent Recommendation Home ===== */
+[hidden] { display: none !important; }
+.recommend-home { min-height: 100vh; background: #f7f7f5; color: var(--dark); }
+.recommend-nav { max-width: 1080px; margin: 0 auto; padding: 1.2rem clamp(1.25rem,4vw,3rem); display:flex; align-items:center; justify-content:space-between; }
+.recommend-nav .brand-logo { font-size: 1rem; }
+.recommend-nav-note { font-size:.76rem; color:var(--gray-500); letter-spacing:.08em; }
+.recommend-hero { max-width:1080px; margin:0 auto; padding:clamp(4.5rem,10vw,8rem) clamp(1.25rem,4vw,3rem) 3.5rem; }
+.recommend-kicker { display:flex; align-items:center; gap:.6rem; color:var(--gray-500); font-size:.76rem; letter-spacing:.16em; margin-bottom:1.4rem; }
+.recommend-kicker::before { content:''; width:24px; height:2px; background:var(--red); }
+.recommend-hero h1 { max-width:720px; font-size:clamp(2.6rem,7vw,5rem); line-height:1.08; letter-spacing:-.05em; margin-bottom:1.5rem; }
+.recommend-hero h1 span { color:var(--red); }
+.recommend-lead { max-width:580px; color:var(--gray-700); font-size:clamp(1rem,2vw,1.15rem); line-height:1.9; }
+.recommend-section { max-width:1080px; margin:0 auto; padding:1rem clamp(1.25rem,4vw,3rem) 7rem; }
+.recommend-heading { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.5rem; }
+.recommend-heading h2 { font-size:1.15rem; }
+.recommend-heading p { font-size:.78rem; color:var(--gray-500); }
+.agent-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.agent-card { position:relative; min-height:330px; padding:2rem; border:1px solid rgba(0,0,0,.08); border-radius:20px; background:#fff; display:flex; flex-direction:column; text-align:left; color:inherit; font:inherit; cursor:pointer; transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; overflow:hidden; }
+.agent-card::after { content:''; position:absolute; right:-40px; bottom:-70px; width:190px; height:190px; border-radius:50%; background:var(--card-glow,#fff0f2); opacity:.75; }
+.agent-card:hover { transform:translateY(-4px); box-shadow:0 16px 42px rgba(0,0,0,.08); border-color:rgba(0,0,0,.13); }
+.agent-card-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:3rem; }
+.agent-index { color:var(--gray-500); font-size:.72rem; letter-spacing:.1em; }
+.agent-icon { width:46px; height:46px; border-radius:14px; background:var(--card-accent,var(--red)); color:#fff; display:grid; place-items:center; font-size:1.15rem; font-weight:800; }
+.agent-card h3 { font-size:clamp(1.35rem,3vw,1.75rem); margin-bottom:.75rem; }
+.agent-card p { max-width:390px; color:var(--gray-700); line-height:1.75; font-size:.94rem; }
+.agent-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:1.25rem; position:relative; z-index:1; }
+.agent-tags span { padding:.3rem .65rem; border-radius:999px; background:var(--gray-100); color:var(--gray-700); font-size:.7rem; }
+.agent-link { margin-top:auto; padding-top:2rem; color:var(--card-accent,var(--red)); font-size:.82rem; font-weight:700; position:relative; z-index:1; }
+.case-home-button { border:0; background:none; color:var(--gray-700); font:inherit; font-size:.78rem; cursor:pointer; padding:.35rem 0; }
+.case-home-button:hover { color:var(--red); }
+
+/* ===== Novel case ===== */
+.novel-case { background:#f7f5f0; min-height:100vh; color:#25231f; }
+.novel-nav { max-width:760px; margin:0 auto; padding:1.25rem 1.5rem; display:flex; justify-content:space-between; align-items:center; }
+.novel-nav strong { font-size:.9rem; }
+.novel-hero { max-width:760px; margin:0 auto; padding:clamp(5rem,12vw,9rem) 1.5rem 5rem; }
+.novel-label { color:#8f5f46; font-size:.74rem; letter-spacing:.18em; margin-bottom:1.5rem; }
+.novel-hero h1 { font-family:"Songti SC","STSong",serif; font-size:clamp(2.7rem,8vw,5rem); line-height:1.12; letter-spacing:-.04em; margin-bottom:1.5rem; }
+.novel-hero .novel-lead { max-width:610px; font-size:1.05rem; color:#686158; line-height:2; }
+.novel-story-seed { margin-top:2.5rem; padding:1.35rem 1.5rem; border-left:3px solid #9b684d; background:rgba(255,255,255,.58); color:#3b3732; font-family:"Songti SC","STSong",serif; font-size:1.08rem; }
+.novel-content { max-width:760px; margin:0 auto; padding:0 1.5rem 7rem; }
+.novel-content section { padding:3.5rem 0; border-top:1px solid rgba(50,40,30,.12); }
+.novel-content h2 { font-family:"Songti SC","STSong",serif; font-size:clamp(1.55rem,4vw,2rem); margin-bottom:1.25rem; }
+.novel-content p { color:#686158; line-height:2; margin-bottom:1rem; }
+.novel-progress { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; margin-top:2rem; }
+.novel-step { padding:1.3rem; border-radius:14px; background:rgba(255,255,255,.65); }
+.novel-step b { display:block; color:#9b684d; font-size:.75rem; margin-bottom:.75rem; }
+.novel-step strong { display:block; line-height:1.55; margin-bottom:.45rem; }
+.novel-step p { font-size:.82rem; line-height:1.7; margin:0; }
+.novel-proof { padding:1.8rem; border-radius:16px; background:#27231f; color:#f7f2e9; }
+.novel-proof p { color:rgba(255,255,255,.68); margin:0; }
+.novel-proof strong { color:#fff; }
+.ability-list { display:grid; gap:.8rem; margin-top:1.5rem; }
+.ability-item { display:grid; grid-template-columns:36px 1fr; gap:1rem; align-items:start; padding:1rem 0; }
+.ability-item span { width:32px; height:32px; display:grid; place-items:center; border:1px solid rgba(50,40,30,.18); border-radius:50%; color:#9b684d; font-size:.76rem; }
+.ability-item strong { display:block; margin-bottom:.25rem; }
+.ability-item p { margin:0; font-size:.9rem; }
+.novel-note { font-size:.8rem; color:#8d857c; margin-top:1rem; }
+@media (max-width:700px) { .agent-grid,.novel-progress { grid-template-columns:1fr; } .agent-card { min-height:300px; } .recommend-heading { align-items:start; flex-direction:column; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+
+<!-- Temporary recommendation entrance; add future agents as another .agent-card -->
+<main class="recommend-home" id="recommendHome">
+  <nav class="recommend-nav">
+    <div class="brand-logo"><span class="dot"></span><span>SosoClaw</span></div>
+    <span class="recommend-nav-note">智能体推荐</span>
+  </nav>
+  <header class="recommend-hero">
+    <p class="recommend-kicker">REAL USE CASES</p>
+    <h1>找到一个，<br><span>真正适合你的智能体</span></h1>
+    <p class="recommend-lead">不只看功能介绍。我们用真实任务试过，再把过程和边界讲清楚。这里是临时推荐入口，后续内容将逐步迁移到订阅号。</p>
+  </header>
+  <section class="recommend-section" aria-labelledby="agentListTitle">
+    <div class="recommend-heading"><h2 id="agentListTitle">本期推荐</h2><p>点击卡片查看真实案例</p></div>
+    <div class="agent-grid">
+      <button class="agent-card" data-case="xiaohongshu" style="--card-accent:#ff2442;--card-glow:#fff0f2">
+        <span class="agent-card-top"><span class="agent-index">AGENT 01</span><span class="agent-icon">小</span></span>
+        <h3>小红书发布专家</h3>
+        <p>从生成图片和文案，到打开浏览器、上传并发布，把一项内容任务真正执行到最后。</p>
+        <span class="agent-tags"><span>内容生成</span><span>浏览器操作</span><span>发布执行</span></span>
+        <span class="agent-link">查看实测案例 →</span>
+      </button>
+      <button class="agent-card" data-case="novel" style="--card-accent:#8f5f46;--card-glow:#efe4d8">
+        <span class="agent-card-top"><span class="agent-index">AGENT 02</span><span class="agent-icon">文</span></span>
+        <h3>小说创作伙伴</h3>
+        <p>从一句故事设定出发连续写作，并在人物、时间线和悬念之间保持衔接，也能接住中途的方向调整。</p>
+        <span class="agent-tags"><span>连续创作</span><span>设定保持</span><span>方向调整</span></span>
+        <span class="agent-link">查看三章创作案例 →</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<div id="xiaohongshuCase" class="case-view" hidden>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" id="lightbox">
+  <button class="lightbox-close" aria-label="关闭">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  </button>
+  <img src="" alt="">
+</div>
+
+<!-- Brand Bar -->
+<nav class="brand-bar" id="brandBar">
+  <div class="brand-logo">
+    <span class="dot"></span>
+    <span>SosoClaw</span>
+  </div>
+  <button class="case-home-button" data-back-home>← 返回推荐</button>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <!-- Decorative micro-elements -->
+  <div class="hero-deco hero-deco-cursor"></div>
+  <div class="hero-deco hero-deco-dots">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+  </div>
+  <div class="hero-deco hero-deco-line"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">AI 自动化实验</div>
+    <h1 class="hero-title">
+      让 AI 自己<br><span class="accent">发一篇小红书</span>
+    </h1>
+    <p class="hero-subtitle">
+      不是「帮你写文案」，而是从生成内容到<br><strong>打开浏览器、登录、上传图片、点击发布</strong>——全程自己完成。
+    </p>
+  </div>
+
+  <div class="hero-scroll">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- Intro -->
+<section class="section-intro fade-section">
+  <div class="content">
+    <p>现在让 AI 写一篇小红书文章，已经没什么稀奇的了。</p>
+    <p>给它一个选题，几秒钟之后，标题、正文、标签都能出来。再往前走一步，图片也可以生成。</p>
+    <p><span class="highlight">但问题是——然后呢？</span></p>
+    <p>图片保存下来，文案复制出来，打开小红书，上传图片，填标题，贴正文，再点发布。AI 把东西交给你，最后还是你自己干。</p>
+    <p>所以这次，我不想再测"AI 会不会写小红书"。我想测一个更具体的问题：</p>
+    <div class="quote-block">
+      <p>如果我把"发一篇小红书"整个任务交给 AI，它到底能不能自己做到最后？</p>
+    </div>
+    <p>刚好，我们的 AI 助手市场里有一个别人已经培养好的智能体——<span class="red-text">「小红书发布专家」</span>。不用我从零搭流程，也不用先研究一套复杂提示词。于是我直接点开它。</p>
+  </div>
+</section>
+
+<!-- Image: Agent Detail -->
+<div class="fade-section">
+  <div class="content">
+    <div class="phone-frame">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/f9eabd445ae8453588d74304e6e21f31/image.png" alt="小红书发布专家 - 智能体详情" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<!-- Chapter 01 -->
+<section class="chapter fade-section">
+  <div class="content">
+    <div class="chapter-number">01</div>
+    <h2 class="chapter-title">我连图片和文案都没准备</h2>
+    <p>为了看看它到底能做到什么程度，我没有提前准备素材。我只告诉它大概意思：</p>
+    <div class="quote-block">
+      <p>没有图片就自己生成，文案也自己想，不用再问我，直接开始。</p>
+    </div>
+    <p>然后它真的开始干了。先生成图片，再整理标题和正文。最后，它决定做一篇"减脂记录"。</p>
+    <p>到这里其实一切都还挺符合预期。毕竟生图、写文案，本来就是现在 AI 很擅长的事情。</p>
+  </div>
+</section>
+
+<!-- Image: Chat - Generate -->
+<div class="fade-section">
+  <div class="content">
+    <div class="phone-frame">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/41294905703d4a4a8466f365bc03fe41/image.png" alt="AI 自动生成文案" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<div class="fade-section">
+  <div class="content">
+    <p style="color: var(--gray-500); font-size: 0.95rem; text-align: center; padding: 1rem 0;">真正让我开始觉得有点不一样，是接下来——</p>
+  </div>
+</div>
+
+<!-- Chapter 02 -->
+<section class="chapter fade-section">
+  <div class="content">
+    <div class="chapter-number">02</div>
+    <h2 class="chapter-title">然后，它打开了 Chrome</h2>
+    <p>没错。它开始启动浏览器。接着进入小红书创作页面，准备继续刚才那个任务。</p>
+    <p>我本来以为会一路顺利。结果很快，它就卡住了。<span class="highlight">小红书要求登录。</span></p>
+    <p>这反而让我觉得整个过程真实了很多。它并没有神奇地绕过所有需要本人完成的环节，也没有假装任务已经成功。它停下来告诉我：<span class="red-text">这里需要你。</span></p>
+    <p>于是我扫码登录，然后只回了一句：</p>
+    <div class="quote-block">
+      <p>"登录成功了，你继续。"</p>
+    </div>
+    <p>它重新检查页面状态，然后把刚才中断的任务接了回去。这时候整个过程已经很像一种新的协作方式——</p>
+    <p><span class="highlight">它一直在执行。只有碰到必须由我本人完成的地方，我才回来一下。处理完，再把任务还给它。</span></p>
+  </div>
+</section>
+
+<!-- Image: Chat - Publish -->
+<div class="fade-section">
+  <div class="content">
+    <div class="phone-frame">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/72c3d118c7d8409a828d2a65d77045ab/image.png" alt="AI 启动浏览器自动发布" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Chapter 03 -->
+<section class="chapter fade-section">
+  <div class="content">
+    <div class="chapter-number">03</div>
+    <h2 class="chapter-title">但第一版，我并不满意</h2>
+    <p>第一轮确实跑出来了。但我点开效果以后——我并不满意。</p>
+    <p>于是我修改了提示词。</p>
+  </div>
+</section>
+
+<!-- Image: Chat - Prompt Refine -->
+<div class="fade-section">
+  <div class="content">
+    <div class="phone-frame">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/402ce453e2194e3388df1977470b0306/image.png" alt="优化提示词重新生成" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<div class="fade-section">
+  <div class="content">
+    <p style="color: var(--gray-700); font-size: 1rem; line-height: 2; padding: 1rem 0;">现实里的工作，几乎不会是：我第一次把需求讲清楚 → 对方一次做对 → 结束。更多时候是<span class="highlight">先做出来，看见结果以后，我们才知道自己真正想要什么。</span></p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Chapter 04 -->
+<section class="chapter fade-section">
+  <div class="content">
+    <div class="chapter-number">04</div>
+    <h2 class="chapter-title">我们去小红书验证结果</h2>
+    <p>最后的结果不是停留在聊天框里。我打开小红书创作后台，已经可以看到刚刚发布的笔记。标题、图片、正文都已经出现在账号里。</p>
+  </div>
+</section>
+
+<!-- Image: Backend -->
+<div class="fade-section">
+  <div class="content">
+    <div class="full-image">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/e7a4496604ad42d8a029231c446bfd59/image.png" alt="小红书笔记管理后台" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="fade-section">
+  <div class="content">
+    <p style="color: var(--gray-700); font-size: 1rem; line-height: 2;">再点进小红书前台，也能看到实际发布效果。比如这篇——<span class="red-text">《减脂记录｜没节食慢慢瘦下来的》</span></p>
+  </div>
+</div>
+
+<!-- Swipe Gallery -->
+<div class="swipe-gallery fade-section">
+  <div class="swipe-gallery-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+    左右滑动查看笔记效果
+  </div>
+  <div class="swipe-track">
+    <div class="swipe-card">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/67ad952c783944f5acd0201c1812c5bb/image.png" alt="小红书笔记 - 人物照" loading="lazy">
+    </div>
+    <div class="swipe-card">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/837f707141fd472598aeab389dcb4bfe/image.png" alt="小红书笔记 - 食物照" loading="lazy">
+    </div>
+    <div class="swipe-card">
+      <img src="https://sosoagent-oss.sosoagent.com/openclaw/public/attachment/d14b1dfbb8f14ad6bdef4ebbb6fcb898/image.png" alt="小红书笔记 - 运动照" loading="lazy">
+    </div>
+  </div>
+</div>
+
+<div class="fade-section">
+  <div class="content">
+    <p style="color: var(--gray-700); font-size: 1rem; line-height: 2; padding-top: 1rem;">到这里，这次任务才算真正结束。</p>
+    <p style="font-size: 1rem; line-height: 2;">不是"AI 帮我写了一篇小红书"。而是——<span class="highlight">"我给 AI 一个任务，它把这篇小红书真正发了出去。"</span></p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- Ending -->
+<section class="section-ending fade-section">
+  <div class="content">
+    <p class="ending-text">我知道发一篇小红书，本身并不难。但我们每天的工作里，其实有很多这样的事：</p>
+    <p class="ending-text"><span class="highlight">不难，却重复；必须做，却不一定非得由我们亲手完成。</span></p>
+    <p class="ending-text">如果 AI 自动化真正有价值，我想它的意义也不只是帮我们少点几次鼠标、节省几分钟。而是把人从这些重复的流程里慢慢解放出来。</p>
+    <p class="ending-text">让我们把时间留给那些更需要人的事情——去思考一个更好的创意，做一个更重要的判断，认真打磨内容，或者干脆去做一些自己真正想做的事。</p>
+    <div class="ending-highlight">
+      技术真正值得期待的地方，<br>也许从来不是让人做得更多。<br>而是让我们不必再把时间<br>花在每一件重复的小事上。
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section fade-section" id="cta">
+  <div class="content">
+    <p style="font-size: 1.1rem; font-weight: 600; color: var(--dark); margin-bottom: 1.5rem;">把重复的交给 AI，把时间还给更有意义的事。</p>
+    <div class="cta-copy">
+      <p class="cta-copy-title">想亲自试试？</p>
+      <p class="cta-copy-text">打开 <strong>SosoClaw</strong>，在 AI 助手市场搜索<br><span class="red-text">「小红书发布专家」</span><br>把这个任务交给它，看它自己做到最后。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-brand">SosoClaw</div>
+  <div class="footer-sub">AI 助手市场 · 让自动化真正落地</div>
+</footer>
+
+</div>
+
+<!-- Novel writing partner case -->
+<main class="novel-case" id="novelCase" hidden>
+  <nav class="novel-nav"><strong>SosoClaw · 小说创作伙伴</strong><button class="case-home-button" data-back-home>← 返回推荐</button></nav>
+  <header class="novel-hero">
+    <p class="novel-label">连续创作案例 · 三章</p>
+    <h1>只给一句设定，<br>故事能走多远？</h1>
+    <p class="novel-lead">这次没有完整大纲，也没有预先设计全部人物。用户只给出一个开头，AI 连续推进三章，并在第三章接住一次关键的方向调整。</p>
+    <div class="novel-story-seed">“一个普通上班族，收到了一封来自 10 年后的邮件。”</div>
+  </header>
+  <div class="novel-content">
+    <section>
+      <h2>它没有停在一个精彩开头</h2>
+      <p>第一章从“2036 年发来的邮件”切入，留下“他们正在看”和“明天的你”两条悬念。之后的续写没有重新解释开场，而是沿着已有信息继续推进。</p>
+      <div class="novel-progress">
+        <div class="novel-step"><b>01 · 建立悬念</b><strong>来自十年后的邮件</strong><p>用只有主角知道的秘密，让不可能的邮件变得可信。</p></div>
+        <div class="novel-step"><b>02 · 连续推进</b><strong>“明天的你”出现</strong><p>让预言应验，同时继续发展监视者与时间线。</p></div>
+        <div class="novel-step"><b>03 · 调整方向</b><strong>回到现实逻辑</strong><p>加入真实人物和信息安全线索，为现实解释铺路。</p></div>
+      </div>
+    </section>
+    <section>
+      <h2>第三章，用户临时改了方向</h2>
+      <div class="novel-proof"><p>新的要求是：<strong>不要出现超自然力量，前两章所有悬念最终都必须能用现实逻辑解释；不要推翻已经发生的剧情。</strong></p></div>
+      <p style="margin-top:1.5rem">AI 没有重启故事，而是把“他们”落到集团信息安全人员周衍身上，并用旧邮箱、访问日志和身份试探等线索，开始将原本像时空穿越的谜团转向人为操控与信息监控。</p>
+      <p>这只是方向调整后的第一步，并不等于所有谜底已经揭晓，也不代表整部小说已经完成。</p>
+    </section>
+    <section>
+      <h2>这个智能体适合做什么？</h2>
+      <div class="ability-list">
+        <div class="ability-item"><span>01</span><div><strong>连续写作</strong><p>承接上一章继续推进，而不是每次都重新开始。</p></div></div>
+        <div class="ability-item"><span>02</span><div><strong>保持故事要素</strong><p>持续照顾人物、时间线和已经埋下的悬念。</p></div></div>
+        <div class="ability-item"><span>03</span><div><strong>中途调整方向</strong><p>在不直接推翻前文的前提下，尝试把故事带向新的规则。</p></div></div>
+      </div>
+      <p class="novel-note">案例范围：基于一句设定连续创作至第三章，用于观察长篇衔接能力，不代表完整小说成稿。</p>
+    </section>
+  </div>
+</main>
+
+<script>
+// Scroll fade-in
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.05, rootMargin: '0px 0px 60px 0px' });
+
+document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+
+// Fallback: force show all after 3s in case observer misses
+setTimeout(() => {
+  document.body.classList.add('no-anim');
+}, 3000);
+
+// Brand bar show after hero
+const brandBar = document.getElementById('brandBar');
+const hero = document.querySelector('.hero');
+
+const heroObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) {
+      brandBar.classList.add('show');
+    } else {
+      brandBar.classList.remove('show');
+    }
+  });
+}, { threshold: 0.1 });
+
+heroObserver.observe(hero);
+
+// Image lightbox
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = lightbox.querySelector('img');
+const lightboxClose = lightbox.querySelector('.lightbox-close');
+
+// Make all content images zoomable
+document.querySelectorAll('.phone-frame img, .full-image img, .swipe-card img').forEach(img => {
+  img.classList.add('zoomable');
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.src;
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+function closeLightbox() {
+  lightbox.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+lightbox.addEventListener('click', closeLightbox);
+lightboxClose.addEventListener('click', closeLightbox);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+// Recommendation routing (single-file, easy to extend with more cases)
+const recommendHome = document.getElementById('recommendHome');
+const caseViews = {
+  xiaohongshu: document.getElementById('xiaohongshuCase'),
+  novel: document.getElementById('novelCase')
+};
+
+function showCase(caseName) {
+  recommendHome.hidden = true;
+  Object.values(caseViews).forEach(view => { view.hidden = true; });
+  if (caseViews[caseName]) caseViews[caseName].hidden = false;
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  history.replaceState(null, '', '#' + caseName);
+}
+
+function showHome() {
+  Object.values(caseViews).forEach(view => { view.hidden = true; });
+  recommendHome.hidden = false;
+  brandBar.classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+document.querySelectorAll('[data-case]').forEach(card => card.addEventListener('click', () => showCase(card.dataset.case)));
+document.querySelectorAll('[data-back-home]').forEach(button => button.addEventListener('click', showHome));
+
+const initialCase = location.hash.slice(1);
+if (caseViews[initialCase]) showCase(initialCase);
+</script>
+</body>
+</html>
